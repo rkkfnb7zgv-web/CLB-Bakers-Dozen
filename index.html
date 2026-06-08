@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Baker's Dozen">
+<meta name="theme-color" content="#efece1">
+<title>Cate Le Bon — Baker's Dozen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23161310'/%3E%3Ccircle cx='50' cy='50' r='26' fill='none' stroke='%23c75b39' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%23c75b39'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efece1;
+    --paper-2:#e7e2d4;
+    --ink:#1b1813;
+    --ink-soft:#5d564a;
+    --ink-faint:#8a8170;
+    --accent:#c75b39;
+    --accent-deep:#9c3f23;
+    --line:#cfc7b4;
+    --line-soft:#ddd6c4;
+    --heard:#3f6b54;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    line-height:1.5;
+    padding:max(env(safe-area-inset-top),18px) 18px calc(env(safe-area-inset-bottom) + 60px);
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(199,91,57,.05), transparent 38%),
+      radial-gradient(circle at 88% 4%, rgba(63,107,84,.05), transparent 34%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:680px;margin:0 auto}
+
+  /* ---------- Masthead ---------- */
+  header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:6px}
+  .kicker{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent-deep);font-weight:600}
+  h1{
+    font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-weight:600;
+    font-size:clamp(2.5rem,11vw,4.2rem);line-height:.94;letter-spacing:-.02em;margin:.18em 0 .12em;
+  }
+  h1 em{font-style:italic;font-weight:500;color:var(--accent)}
+  .sub{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:clamp(1.05rem,4.5vw,1.45rem);color:var(--ink-soft);font-weight:400;line-height:1.25}
+  .source{margin-top:14px;font-size:11.5px;color:var(--ink-faint);letter-spacing:.02em;line-height:1.6}
+  .source a{color:var(--accent-deep);text-decoration:none;border-bottom:1px solid var(--line)}
+  .source a:active{color:var(--accent)}
+
+  /* ---------- Progress ---------- */
+  .tally{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}
+  .tally .count{font-family:"Fraunces",serif;font-size:2.1rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+  .tally .label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint)}
+  .meter{height:3px;background:var(--line-soft);position:relative;overflow:hidden;margin-bottom:30px}
+  .meter span{position:absolute;inset:0 100% 0 0;background:var(--heard);transition:right .45s cubic-bezier(.22,1,.36,1)}
+
+  /* ---------- Album rows ---------- */
+  .album{border-top:1px solid var(--line);transition:opacity .3s ease}
+  .album:last-of-type{border-bottom:1px solid var(--line)}
+  .row{display:flex;align-items:flex-start;gap:13px;padding:17px 2px}
+
+  /* checkbox */
+  .check{flex:0 0 auto;margin-top:18px;position:relative;width:26px;height:26px;cursor:pointer}
+  .check input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .box{width:26px;height:26px;border:1.5px solid var(--ink-soft);border-radius:50%;display:grid;place-items:center;transition:.22s ease;background:transparent}
+  .box svg{width:14px;height:14px;stroke:var(--paper);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s ease .05s}
+  .check input:checked + .box{background:var(--heard);border-color:var(--heard)}
+  .check input:checked + .box svg{stroke-dashoffset:0}
+  .check input:focus-visible + .box{outline:2px solid var(--accent);outline-offset:3px}
+
+  /* cover art */
+  .art{flex:0 0 auto;width:56px;height:56px;margin-top:4px;border-radius:3px;position:relative;overflow:hidden;background:var(--paper-2);box-shadow:0 1px 5px rgba(0,0,0,.13),inset 0 0 0 1px rgba(0,0,0,.05)}
+  .art .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--line);font-size:20px;transition:opacity .3s ease}
+  .art .ph::before{content:"◉"}
+  .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+  .art.loaded img{opacity:1}
+  .art.loaded .ph{opacity:0}
+
+  /* body / toggle */
+  .body{flex:1 1 auto;min-width:0}
+  .head{display:flex;align-items:flex-start;gap:11px;width:100%;background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+  .num{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--accent-deep);flex:0 0 auto;margin-top:7px;width:22px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .meta{flex:1 1 auto;min-width:0}
+  .title{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(1.2rem,5vw,1.55rem);line-height:1.08;letter-spacing:-.01em}
+  .artist{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-top:5px;font-weight:500}
+  .yr{color:var(--ink-faint);text-transform:none;letter-spacing:.02em}
+  .chev{flex:0 0 auto;margin-top:6px;width:18px;height:18px;color:var(--ink-faint);transition:transform .32s cubic-bezier(.22,1,.36,1)}
+  .head[aria-expanded="true"] .chev{transform:rotate(90deg);color:var(--accent)}
+
+  /* streaming links */
+  .links{display:flex;gap:16px;margin-top:10px;padding-left:33px}
+  .lnk{font-size:11px;letter-spacing:.05em;color:var(--accent-deep);text-decoration:none;display:inline-flex;align-items:center;gap:5px;border-bottom:1px solid transparent;padding-bottom:1px;transition:.18s ease}
+  .lnk:active{border-bottom-color:var(--accent);color:var(--accent)}
+  .lnk svg{width:12px;height:12px;flex:0 0 auto}
+
+  /* collapsible tracklist */
+  .panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s cubic-bezier(.22,1,.36,1)}
+  .panel.open{grid-template-rows:1fr}
+  .panel-inner{overflow:hidden}
+  .tracks{list-style:none;padding:4px 2px 22px 105px;counter-reset:t}
+  .tracks li{display:flex;gap:12px;padding:5px 0;font-size:13.5px;color:var(--ink);border-bottom:1px dotted var(--line-soft)}
+  .tracks li:last-child{border-bottom:0}
+  .tracks li::before{counter-increment:t;content:counter(t,decimal-leading-zero);color:var(--accent);font-size:11px;font-weight:500;flex:0 0 auto;width:22px;padding-top:2px;font-variant-numeric:tabular-nums}
+  .note{margin:0 2px 16px 105px;font-size:11.5px;font-style:italic;color:var(--ink-faint);line-height:1.45;font-family:"Fraunces",serif}
+  .note::before{content:"— ";color:var(--accent)}
+  @media (max-width:480px){
+    .tracks{padding-left:72px}
+    .note{margin-left:72px}
+  }
+
+  /* heard state */
+  .album.heard .row{opacity:.5}
+  .album.heard .title{text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:1.5px}
+
+  /* footer */
+  footer{margin-top:34px;text-align:center}
+  .reset{background:none;border:1px solid var(--line);color:var(--ink-faint);font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;padding:9px 18px;cursor:pointer;border-radius:2px;transition:.2s ease}
+  .reset:active{border-color:var(--accent);color:var(--accent)}
+  .colophon{margin-top:18px;font-size:10.5px;color:var(--line);letter-spacing:.06em;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">The Quietus · Baker's Dozen</div>
+    <h1>A&nbsp;Baker's<br><em>Dozen</em></h1>
+    <div class="sub">Cate Le Bon's thirteen favourite albums</div>
+    <p class="source">
+      As told to John Freeman, September 2014. Le Bon described the thread running
+      through her choices as a certain <strong>playfulness</strong>.
+      <a href="https://thequietus.com/interviews/bakers-dozen/cate-le-bon-favourite-albums-interview/" target="_blank" rel="noopener">Read the original feature&nbsp;↗</a>
+    </p>
+  </header>
+
+  <div class="tally">
+    <span class="count" id="count">0 / 13</span>
+    <span class="label">heard</span>
+  </div>
+  <div class="meter"><span id="bar"></span></div>
+
+  <main id="list"></main>
+
+  <footer>
+    <button class="reset" id="reset">Reset all</button>
+    <div class="colophon">Tap a title to open its tracklist · ticks save to this device<br>covers &amp; Apple links load live from the AU store</div>
+  </footer>
+
+</div>
+
+<script>
+const ALBUMS = [
+  { artist:"Roedelius", title:"Jardin Au Fou", year:"1979", label:"Egg",
+    note:"Original LP sequence. The closing piece “Finale” was left off the sleeve.",
+    tracks:["Fou Fou","Toujours","Rue Fortune","Balsam","Café Central","Le Jardin","Gloria Dolores","Étoiles","Schöne Welt","Finale"] },
+
+  { artist:"Pavement", title:"Brighten The Corners", year:"1997", label:"Matador",
+    tracks:["Stereo","Shady Lane","Transport Is Arranged","Date w/ IKEA","Old to Begin","Type Slowly","Embassy Row","Blue Hawaiian","We Are Underused","Passat Dream","Starlings of the Slipstream","Fin"] },
+
+  { artist:"Serge Gainsbourg", title:"Histoire De Melody Nelson", year:"1971", label:"Philips",
+    tracks:["Melody","Ballade de Melody Nelson","Valse de Melody","Ah! Melody","L'Hôtel particulier","En Melody","Cargo culte"] },
+
+  { artist:"Big Star", title:"Third / Sister Lovers", year:"rec. 1974 · rel. 1978", label:"PVC",
+    note:"No definitive running order exists; this follows the 1992 Rykodisc sequence assembled with Jim Dickinson.",
+    tracks:["Kizza Me","Thank You Friends","Big Black Car","Jesus Christ","Femme Fatale","O, Dana","Holocaust","Kanga Roo","Stroke It Noel","For You","You Can't Have Me","Nightime","Blue Moon","Take Care"] },
+
+  { artist:"Fille Qui Mousse", title:"Se Taire Pour Une Femme Trop Belle", year:"rec. 1971", label:"Futura",
+    note:"Recorded 8 July 1971 but shelved for decades; track divisions follow the reissue of the “Trixie Stapleton 291” suite.",
+    tracks:["Barbara Lowengreen Speed-Way","Mirroir Nagait Dans Le Lac Du Bois De Boulogne","Princesse Nuage","Amour-Gel","Derrière Le Paravent","Bubble Gun à Jacqueline Prothèse","Tibhora-Parissalla","Magic-Bag","Composition Fille Qui Mousse","Gibet-Jasmin Ordination","Annal-Mandreke-Cool Non Imperial News"] },
+
+  { artist:"Gruff Rhys", title:"Yr Atal Genhedlaeth", year:"2005", label:"Placid Casual",
+    note:"Gruff Rhys's debut solo album, sung entirely in Welsh.",
+    tracks:["Yr Atal Genhedlaeth","Gwn Mi Wn","Epynt","Rhagluniaeth Ysgafn","Pwdin Ŵy 1","Pwdin Ŵy 2","Y Gwybodusion","Caerffosiaeth","Ambell Waith","Ni Yw Y Byd","Chwarae'n Troi'n Chwerw"] },
+
+  { artist:"Ariel Pink", title:"Before Today", year:"2010", label:"4AD",
+    note:"Credited to Ariel Pink's Haunted Graffiti.",
+    tracks:["Hot Body Rub","Bright Lit Blue Skies","L'estat (Acc. to the Widow's Maid)","Fright Night (Nevermore)","Round and Round","Beverly Kills","Butt-House Blondies","Little Wig","Can't Hear My Eyes","Reminiscences","Menopause Man","Revolution's a Lie"] },
+
+  { artist:"Television", title:"Marquee Moon", year:"1977", label:"Elektra",
+    tracks:["See No Evil","Venus","Friction","Marquee Moon","Elevation","Guiding Light","Prove It","Torn Curtain"] },
+
+  { artist:"David Bowie", title:"Hunky Dory", year:"1971", label:"RCA",
+    tracks:["Changes","Oh! You Pretty Things","Eight Line Poem","Life on Mars?","Kooks","Quicksand","Fill Your Heart","Andy Warhol","Song for Bob Dylan","Queen Bitch","The Bewlay Brothers"] },
+
+  { artist:"Syd Barrett", title:"Barrett", year:"1970", label:"Harvest",
+    tracks:["Baby Lemonade","Love Song","Dominoes","It Is Obvious","Rats","Maisie","Gigolo Aunt","Waving My Arms in the Air","I Never Lied to You","Wined and Dined","Wolfpack","Effervescing Elephant"] },
+
+  { artist:"Faust", title:"Faust IV", year:"1973", label:"Virgin",
+    tracks:["Krautrock","The Sad Skinhead","Jennifer","Just a Second (Starts Like That!)","Picnic on a Frozen River, Deuxième Tableau","Giggy Smile","Läuft… Heißt Das Es Läuft Oder Es Kommt Bald… Läuft"] },
+
+  { artist:"Selda", title:"Selda", year:"1976", label:"Türküola",
+    altArtist:"Selda Bağcan",
+    note:"Selda Bağcan's debut. Two albums shared this title in 1976 — check the cover matches the Finders Keepers sleeve (Selda in a striped jumper, guitar in hand).",
+    tracks:["Meydan Sizindir","Yaz Gazeteci Yaz","Mehmet Emmi","Nasırlı Eller","İnce İnce","Gine Haber Gelmiş","Yaylalar","Dam Üstüne Çul Serer","Dost Uyan","Gitme","Niye Çattın Kaşlarını","Kızıldere"] },
+
+  { artist:"Bill Fay", title:"Time Of The Last Persecution", year:"1971", label:"Deram",
+    tracks:["Omega Day","Don't Let My Marigolds Die","I Hear You Calling","Dust Filled Room","'Til the Christ Come Back","Release Is in the Eye","Laughing Man","Inside the Keepers Pantry","Tell It Like It Is","Plan D","Pictures of Adolf Again","Time of the Last Persecution","Come a Day","Let All the Other Teddies Know"] },
+];
+
+const KEY = "clb-bakers-dozen-v1";
+const TOTAL = ALBUMS.length;
+const STORE = "au"; // iTunes / Apple Music storefront
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+function save(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
+
+let state = load();
+const tick = '<svg viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6"/></svg>';
+const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>';
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>';
+
+const list = document.getElementById('list');
+
+ALBUMS.forEach((a, i) => {
+  const id = a.artist + "::" + a.title;
+  const checked = !!state[id];
+
+  const el = document.createElement('section');
+  el.className = 'album' + (checked ? ' heard' : '');
+  el.dataset.idx = i;
+
+  const tracksHTML = a.tracks.map(t => '<li>' + esc(t) + '</li>').join('');
+  const noteHTML = a.note ? '<p class="note">' + esc(a.note) + '</p>' : '';
+
+  const spQuery = encodeURIComponent(a.artist + ' ' + a.title);
+  const spotify = 'https://open.spotify.com/search/' + spQuery;
+  const appleFallback = 'https://music.apple.com/' + STORE + '/search?term=' + spQuery;
+
+  el.innerHTML =
+    '<div class="row">' +
+      '<label class="check">' +
+        '<input type="checkbox" ' + (checked ? 'checked' : '') + ' aria-label="Mark ' + esc(a.title) + ' as heard">' +
+        '<span class="box">' + tick + '</span>' +
+      '</label>' +
+      '<div class="art" data-art><span class="ph"></span></div>' +
+      '<div class="body">' +
+        '<button class="head" aria-expanded="false">' +
+          '<span class="num">' + String(i+1).padStart(2,'0') + '</span>' +
+          '<span class="meta">' +
+            '<span class="title">' + esc(a.title) + '</span>' +
+            '<span class="artist">' + esc(a.artist) + ' · <span class="yr">' + esc(a.year) + ' · ' + esc(a.label) + '</span></span>' +
+          '</span>' +
+          chev +
+        '</button>' +
+        '<div class="links">' +
+          '<a class="lnk" data-apple target="_blank" rel="noopener" href="' + appleFallback + '">' + arrow + 'Apple Music</a>' +
+          '<a class="lnk" target="_blank" rel="noopener" href="' + spotify + '">' + arrow + 'Spotify</a>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="panel"><div class="panel-inner">' + noteHTML + '<ol class="tracks">' + tracksHTML + '</ol></div></div>';
+
+  const head = el.querySelector('.head');
+  const panel = el.querySelector('.panel');
+  head.addEventListener('click', () => {
+    const open = panel.classList.toggle('open');
+    head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  const input = el.querySelector('input');
+  input.addEventListener('change', () => {
+    if (input.checked) { state[id] = true; el.classList.add('heard'); }
+    else { delete state[id]; el.classList.remove('heard'); }
+    save(state);
+    updateTally();
+  });
+
+  list.appendChild(el);
+  lookup(a, i, el);
+});
+
+/* ---- Apple iTunes Search API (JSONP): cover art + exact album link ---- */
+function norm(s){
+  return (s||"").toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\b(the|a)\b/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function tokens(s){ return new Set(norm(s).split(' ').filter(Boolean)); }
+function overlap(aSet, bSet){ let n=0; aSet.forEach(t=>{ if(bSet.has(t)) n++; }); return n; }
+
+function pickBest(results, album){
+  if(!results || !results.length) return null;
+  const wantTitle = tokens(album.title);
+  const wantArtist = tokens((album.artist||'') + ' ' + (album.altArtist||''));
+  let best=null, bestScore=-1;
+  results.forEach(r => {
+    const ct = tokens(r.collectionName);
+    const at = tokens(r.artistName);
+    let score = overlap(wantTitle, ct) * 2 + overlap(wantArtist, at);
+    // light penalty for obvious compilations / live / deluxe noise
+    const cn = norm(r.collectionName);
+    if(/\b(live|compilation|best of|greatest|introduction|complete)\b/.test(cn)) score -= 1;
+    if(score > bestScore){ bestScore = score; best = r; }
+  });
+  return bestScore >= 1 ? best : results[0];
+}
+
+function lookup(album, idx, el){
+  const cb = '__itc_' + idx + '_' + Math.floor(Math.random()*1e6);
+  const term = (album.artist + ' ' + album.title);
+  const s = document.createElement('script');
+  function cleanup(){ try{ delete window[cb]; }catch(e){ window[cb]=undefined; } if(s.parentNode) s.parentNode.removeChild(s); }
+  window[cb] = function(data){
+    cleanup();
+    const best = pickBest(data && data.results, album);
+    if(!best) return;
+    const artBox = el.querySelector('[data-art]');
+    if(best.artworkUrl100 && artBox){
+      const big = best.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');
+      const img = new Image();
+      img.alt = album.title + ' cover';
+      img.referrerPolicy = 'no-referrer';
+      img.onload = () => { artBox.classList.add('loaded'); };
+      img.src = big;
+      artBox.appendChild(img);
+    }
+    if(best.collectionViewUrl){
+      const ap = el.querySelector('[data-apple]');
+      if(ap) ap.setAttribute('href', best.collectionViewUrl);
+    }
+  };
+  s.onerror = cleanup;
+  s.src = 'https://itunes.apple.com/search?country=' + STORE +
+          '&media=music&entity=album&limit=12&term=' + encodeURIComponent(term) +
+          '&callback=' + cb;
+  document.head.appendChild(s);
+  setTimeout(cleanup, 12000);
+}
+
+function updateTally(){
+  const n = Object.keys(state).length;
+  document.getElementById('count').textContent = n + " / " + TOTAL;
+  document.getElementById('bar').style.right = (100 - (n/TOTAL)*100) + "%";
+}
+
+document.getElementById('reset').addEventListener('click', () => {
+  state = {};
+  save(state);
+  document.querySelectorAll('.album').forEach(el => {
+    el.classList.remove('heard');
+    el.querySelector('input').checked = false;
+  });
+  updateTally();
+});
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+updateTally();
+</script>
+</body>
+</html>
