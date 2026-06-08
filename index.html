@@ -212,6 +212,14 @@ function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } cat
 function save(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
 
 let state = load();
+
+// resolved cover/link cache, so we don't re-hit Apple's API on every launch
+const ARTKEY = "clb-bakers-dozen-art-v1";
+let artCache = {};
+try { artCache = JSON.parse(localStorage.getItem(ARTKEY)) || {}; } catch(e){ artCache = {}; }
+function saveArt(){ try { localStorage.setItem(ARTKEY, JSON.stringify(artCache)); } catch(e){} }
+const queue = [];
+
 const tick = '<svg viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6"/></svg>';
 const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>';
@@ -273,8 +281,13 @@ ALBUMS.forEach((a, i) => {
   });
 
   list.appendChild(el);
-  lookup(a, i, el);
+
+  // covers + Apple link: use cached result instantly, else queue a lookup
+  if (artCache[id]) applyArt(el, a, artCache[id]);
+  else queue.push({ album:a, el:el, id:id });
 });
+
+runQueue();
 
 /* ---- Apple iTunes Search API (JSONP): cover art + exact album link ---- */
 function norm(s){
@@ -302,36 +315,76 @@ function pickBest(results, album){
   return bestScore >= 1 ? best : results[0];
 }
 
-function lookup(album, idx, el){
-  const cb = '__itc_' + idx + '_' + Math.floor(Math.random()*1e6);
-  const term = (album.artist + ' ' + album.title);
-  const s = document.createElement('script');
-  function cleanup(){ try{ delete window[cb]; }catch(e){ window[cb]=undefined; } if(s.parentNode) s.parentNode.removeChild(s); }
-  window[cb] = function(data){
-    cleanup();
-    const best = pickBest(data && data.results, album);
-    if(!best) return;
+// Apply a resolved {art, apple} record to a row
+function applyArt(el, album, info){
+  if(info && info.art){
     const artBox = el.querySelector('[data-art]');
-    if(best.artworkUrl100 && artBox){
-      const big = best.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');
+    if(artBox && !artBox.classList.contains('loaded')){
       const img = new Image();
       img.alt = album.title + ' cover';
       img.referrerPolicy = 'no-referrer';
-      img.onload = () => { artBox.classList.add('loaded'); };
-      img.src = big;
+      img.onload = () => artBox.classList.add('loaded');
+      img.src = info.art;
       artBox.appendChild(img);
     }
-    if(best.collectionViewUrl){
-      const ap = el.querySelector('[data-apple]');
-      if(ap) ap.setAttribute('href', best.collectionViewUrl);
-    }
-  };
-  s.onerror = cleanup;
-  s.src = 'https://itunes.apple.com/search?country=' + STORE +
-          '&media=music&entity=album&limit=12&term=' + encodeURIComponent(term) +
-          '&callback=' + cb;
-  document.head.appendChild(s);
-  setTimeout(cleanup, 12000);
+  }
+  if(info && info.apple){
+    const ap = el.querySelector('[data-apple]');
+    if(ap) ap.setAttribute('href', info.apple);
+  }
+}
+
+// Build the search URL for an album
+function searchUrl(album){
+  return 'https://itunes.apple.com/search?country=' + STORE +
+         '&media=music&entity=album&limit=12&term=' +
+         encodeURIComponent(album.artist + ' ' + album.title);
+}
+
+// Method 1: direct CORS fetch (works if Apple sends CORS headers)
+function tryFetch(url){
+  return fetch(url, { mode:'cors' }).then(r => { if(!r.ok) throw 0; return r.json(); });
+}
+// Method 2: JSONP via injected <script> (works when CORS is blocked)
+function tryJSONP(url){
+  return new Promise((resolve, reject) => {
+    const cb = '__itc_' + Math.floor(Math.random()*1e9);
+    const s = document.createElement('script');
+    let done = false;
+    function clean(){ try{ delete window[cb]; }catch(e){ window[cb]=undefined; } if(s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = function(d){ done = true; clean(); resolve(d); };
+    s.onerror = function(){ if(!done){ clean(); reject(0); } };
+    s.src = url + '&callback=' + cb;
+    document.head.appendChild(s);
+    setTimeout(() => { if(!done){ clean(); reject(0); } }, 9000);
+  });
+}
+
+// Resolve one album: fetch -> JSONP fallback, then cache + apply
+function resolveArt(job){
+  const url = searchUrl(job.album);
+  return tryFetch(url).catch(() => tryJSONP(url)).then(data => {
+    const best = pickBest(data && data.results, job.album);
+    if(!best) return;
+    const info = {};
+    if(best.artworkUrl100) info.art = best.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');
+    if(best.collectionViewUrl) info.apple = best.collectionViewUrl;
+    artCache[job.id] = info;
+    saveArt();
+    applyArt(job.el, job.album, info);
+  }).catch(() => {});
+}
+
+// Run the queue one-at-a-time with a small gap to stay under Apple's rate limit
+let running = false;
+function runQueue(){
+  if(running) return;
+  running = true;
+  (function next(){
+    const job = queue.shift();
+    if(!job){ running = false; return; }
+    resolveArt(job).then(() => setTimeout(next, 250));
+  })();
 }
 
 function updateTally(){
